@@ -1,9 +1,17 @@
+import { useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
 import { mockMarketData } from '@/data/mockData'
 import { formatCurrency, formatPercentage } from '@/lib/utils'
-import { TrendingUp, TrendingDown } from 'lucide-react'
+import { TrendingUp, TrendingDown, Search } from 'lucide-react'
 
 export function Market() {
+  const [searchQuery, setSearchQuery] = useState('')
+  
+  const filteredData = mockMarketData.filter(coin => 
+    coin.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    coin.symbol.toLowerCase().includes(searchQuery.toLowerCase())
+  )
   return (
     <div className="space-y-6">
       <div className="grid gap-6 md:grid-cols-3">
@@ -46,7 +54,18 @@ export function Market() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Top Cryptocurrencies</CardTitle>
+          <CardTitle className="flex justify-between items-center">
+            Top Cryptocurrencies
+            <div className="relative w-64">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Search cryptocurrencies..."
+                className="pl-10"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </div>
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
@@ -57,7 +76,7 @@ export function Market() {
               <div className="text-right">Market Cap</div>
               <div className="text-right">Volume</div>
             </div>
-            {mockMarketData.map((coin, index) => (
+            {filteredData.map((coin, index) => (
               <div key={coin.id} className="grid grid-cols-5 gap-4 items-center p-3 hover:bg-muted/50 rounded-lg transition-colors">
                 <div className="flex items-center gap-3">
                   <div className="text-sm text-muted-foreground">#{index + 1}</div>

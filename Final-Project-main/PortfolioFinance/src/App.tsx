@@ -11,18 +11,25 @@ import { apiService } from './services/api'
 function App() {
   const [activeTab, setActiveTab] = useState('portfolio')
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
 
-  const handleTestConnection = async () => {
-    console.log('Testing backend connection...')
-    try {
-      const health = await apiService.healthCheck()
-      console.log('Backend connected:', health)
-      const assets = await apiService.getAssets()
-      console.log('Assets from backend:', assets)
-    } catch (error) {
-      console.error('Connection failed:', error)
+  const handleUserMenuClick = (action: string) => {
+    switch (action) {
+      case 'profile':
+      case 'settings':
+        setActiveTab('settings')
+        break
+      case 'logout':
+        // Handle logout logic here
+        console.log('Logging out...')
+        // You can add actual logout functionality here
+        break
+      default:
+        break
     }
   }
+
+
 
   const renderContent = () => {
     switch (activeTab) {
@@ -43,17 +50,16 @@ function App() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
-      <Header onMenuToggle={() => setSidebarOpen(!sidebarOpen)} />
+      <Header 
+        onMenuToggle={() => setSidebarOpen(!sidebarOpen)} 
+        onSearch={(query) => {
+          setSearchQuery(query)
+          setActiveTab('market')
+        }}
+        onUserMenuClick={handleUserMenuClick}
+      />
       
-      {/* Test Connection Button */}
-      <div className="fixed top-20 right-4 z-50">
-        <button 
-          onClick={handleTestConnection}
-          className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-medium"
-        >
-          Test Backend
-        </button>
-      </div>
+
       
       <div className="flex">
         <Sidebar 
